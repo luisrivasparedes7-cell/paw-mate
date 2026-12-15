@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PawMate · Chess</title>
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080808'/%3E%3Cg fill='%237ee7c1'%3E%3Cellipse cx='50' cy='64' rx='19' ry='16'/%3E%3Cellipse cx='24' cy='44' rx='8' ry='11'/%3E%3Cellipse cx='40' cy='28' rx='8' ry='11'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='11'/%3E%3Cellipse cx='76' cy='44' rx='8' ry='11'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PawMate">
+      <span class="brand-text">PawMate</span>
+      <svg class="brand-paw" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="50" cy="66" rx="20" ry="17" />
+        <ellipse cx="22" cy="46" rx="8.5" ry="12" transform="rotate(-18 22 46)" />
+        <ellipse cx="39" cy="26" rx="8.5" ry="12.5" transform="rotate(-6 39 26)" />
+        <ellipse cx="61" cy="26" rx="8.5" ry="12.5" transform="rotate(6 61 26)" />
+        <ellipse cx="78" cy="46" rx="8.5" ry="12" transform="rotate(18 78 46)" />
+      </svg>
+    </a>
+
+    <div class="ctx" aria-live="polite">
+      <span id="clock"></span>
+      <span id="weather"></span>
+    </div>
+
+    <div class="controls">
+      <select id="langSel" aria-label="Idioma"></select>
+      <button id="voiceBtn" class="icon-btn" type="button" aria-pressed="true" title="Voz">🔊</button>
+      <button id="sfxBtn" class="icon-btn" type="button" aria-pressed="true" title="Efectos">🔔</button>
+      <button id="accountBtn" class="account-btn" type="button">
+        <span id="accountAvatar" class="avatar-mini">G</span>
+        <span id="accountLabel" data-i18n="login">Vincular Gmail</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="coach-bar" aria-label="Entrenadores">
+    <div id="coachStrip" class="coach-strip"></div>
+  </nav>
+
+  <main class="layout">
+    <!-- ============ AJEDREZ ============ -->
+    <section class="panel chess-panel" aria-label="PawMate Chess">
+      <div class="player-row opp">
+        <img id="oppAvatar" class="avatar" alt="" />
+        <div class="player-info">
+          <strong id="oppName"></strong>
+          <span id="levelTag" class="level-tag"></span>
+        </div>
+        <span id="evalText" class="eval-text">0.00</span>
+      </div>
+
+      <!-- Burbuja de reacción del entrenador -->
+      <div id="bubbleSlot" class="bubble-slot">
+        <div id="reaction" class="reaction" hidden>
+          <span id="reactionBadge" class="badge-slot"></span>
+          <div class="reaction-body">
+            <b id="reactionLabel"></b>
+            <p id="reactionText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="eval-bar" aria-hidden="true"><div id="evalFill"></div></div>
+
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div id="board" class="board" role="grid" aria-label="Tablero"></div>
+          <svg id="trail" class="trail" viewBox="0 0 8 8" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="player-row me">
+        <div class="avatar me-avatar" id="meAvatar">♟</div>
+        <div class="player-info">
+          <strong id="meName" data-i18n="you">Tú</strong>
+          <span id="meColor" class="status"></span>
+        </div>
+        <span id="status" class="status turn" role="status"></span>
+      </div>
+
+      <div class="chess-controls">
+        <button id="newBtn" class="btn primary" type="button" data-i18n="newGame">Nueva partida</button>
+        <button id="undoBtn" class="btn" type="button" data-i18n="undo">Deshacer</button>
+        <button id="flipBtn" class="btn" type="button" data-i18n="flip">Girar</button>
+        <label class="inline-select">
+          <span data-i18n="playAs">Juegas con</span>
+          <select id="colorSel">
+            <option value="w" data-i18n="white">Blancas</option>
+            <option value="b" data-i18n="black">Negras</option>
+          </select>
+        </label>
+      </div>
+
+      <details class="moves-box" open>
+        <summary data-i18n="moves">Jugadas</summary>
+        <ol id="moveList" class="move-list"></ol>
+      </details>
+    </section>
+
+    <!-- ============ CHAT ============ -->
+    <section class="panel chat-panel" id="chatPanel" aria-label="Chat">
+      <div class="chat-head">
+        <img id="chatAvatar" class="avatar" alt="" />
+        <div class="player-info">
+          <strong id="chatName"></strong>
+          <span id="chatTag" class="status"></span>
+        </div>
+        <button id="clearBtn" class="icon-btn" type="button" title="Borrar chat">🗑</button>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <div class="quick">
+        <button id="hintBtn" class="chip" type="button" data-i18n="hint">💡 Pista</button>
+        <button id="analyzeBtn" class="chip" type="button" data-i18n="analyze">🔍 Analizar</button>
+        <button id="commentBtn" class="chip" type="button" data-i18n="comment">💬 Comentar</button>
+        <label class="chip-toggle">
+          <input id="autoChk" type="checkbox" />
+          <span data-i18n="auto">Comentarios automáticos</span>
+        </label>
+      </div>
+
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <textarea id="chatInput" rows="1" maxlength="4000"></textarea>
+        <button id="sendBtn" class="send-btn" type="submit" data-i18n="send">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Cuenta Gmail -->
+  <dialog id="accountDlg">
+    <form method="dialog" id="accountForm" class="dlg">
+      <h2 data-i18n="account">Cuenta</h2>
+      <p id="accountText" class="muted"></p>
+      <label><span data-i18n="nameLbl">Nombre</span>
+        <input id="accName" type="text" maxlength="60" autocomplete="name" />
+      </label>
+      <label><span>Gmail</span>
+        <input id="accGmail" type="email" placeholder="tucorreo@gmail.com" autocomplete="email" />
+      </label>
+      <p id="accError" class="error" hidden></p>
+      <div class="dlg-actions">
+        <button type="button" id="accLogout" class="btn danger" data-i18n="logout">Cerrar sesión</button>
+        <span class="spacer"></span>
+        <button type="button" id="accCancel" class="btn" data-i18n="cancel">Cancelar</button>
+        <button type="submit" id="accSave" class="btn primary" data-i18n="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Promoción de peón -->
+  <dialog id="promoDlg">
+    <div class="dlg">
+      <h2 data-i18n="promote">Promocionar a</h2>
+      <div id="promoChoices" class="promo-choices"></div>
+    </div>
+  </dialog>
+
+  <script src="vendor/chess.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/coaches.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
